@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Code Puzzle Game</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      margin: 0; padding: 0;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh;
+    }
+    #gameContainer {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 600px;
+      text-align: center;
+    }
+    h1 { color: #ff4b5c; }
+    .puzzle { margin: 20px 0; text-align: left; }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: 2px solid #ff4b5c;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+    .options button:hover { background: #ff4b5c; color: #fff; }
+    .hidden { display: none; }
+    .result { font-weight: bold; margin-top: 20px; color: #2a9d8f; }
+    button.main {
+      background: #ff4b5c; color: white;
+      border: none; padding: 12px 25px;
+      border-radius: 8px; cursor: pointer;
+      font-size: 16px; margin-top: 20px;
+    }
+    button.main:hover { background: #e63946; }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <h1>🧩 Code Puzzle Game</h1>
+
+    <!-- Start Screen -->
+    <div id="startScreen">
+      <p>Welcome! Test your coding knowledge with puzzles, fill‑in‑the‑blanks, and missing code challenges.</p>
+      <button class="main" onclick="startGame()">Start Level 1</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden">
+      <div id="puzzleArea"></div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="endScreen" class="hidden">
+      <h2>🎉 Level Complete!</h2>
+      <p id="finalScore"></p>
+      <button class="main" onclick="nextLevel()">Start Next Level</button>
+    </div>
+  </div>
+
+  <script>
+    // Puzzle sets (10 per level)
+    const levels = [
+      [
+        { question: "What does 'variable' mean in coding?", options: ["A storage for data", "A loop", "An error"], answer: "A storage for data" },
+        { question: "Output of print(2+3)?", options: ["23", "5", "Error"], answer: "5" },
+        { question: "Keyword to define a function?", options: ["func", "def", "function"], answer: "def" },
+        { question: "len('hello') returns?", options: ["4", "5", "Error"], answer: "5" },
+        { question: "Complete: for i in range(__):", options: ["10", "5", "i"], answer: "5" },
+        { question: "What is debugging?", options: ["Fixing errors", "Writing loops", "Adding comments"], answer: "Fixing errors" },
+        { question: "Fill: x = 2 + __ → x=5", options: ["2", "3", "5"], answer: "3" },
+        { question: "Complete: if x __ 10:", options: ["<", ">", "="], answer: "<" },
+        { question: "What is a loop?", options: ["Repeats actions", "Stores data", "Defines functions"], answer: "Repeats actions" },
+        { question: "Complete: def myFunc(__):", options: ["()", "{}", "[]"], answer: "()" }
+      ],
+      [
+        { question: "What is an array?", options: ["Collection of items", "A loop", "A bug"], answer: "Collection of items" },
+        { question: "10 // __ = 5", options: ["2", "5", "10"], answer: "2" },
+        { question: "while x __ 10:", options: ["<", ">", "="], answer: "<" },
+        { question: "What is recursion?", options: ["Function calling itself", "Looping", "Debugging"], answer: "Function calling itself" },
+        { question: "'Python'.upper() = ____", options: ["python", "PYTHON", "Error"], answer: "PYTHON" },
+        { question: "list.append(__)", options: ["item", "list", "append"], answer: "item" },
+        { question: "What is an algorithm?", options: ["Step by step process", "A bug", "A loop"], answer: "Step by step process" },
+        { question: "7 % __ = 1", options: ["2", "3", "4"], answer: "3" },
+        { question: "import __", options: ["math", "loop", "data"], answer: "math" },
+        { question: "What is a class?", options: ["Blueprint for objects", "A loop", "A variable"], answer: "Blueprint for objects" }
+      ]
+    ];
+
+    let currentLevel = 0;
+    let currentPuzzle = 0;
+    let score = 0;
+
+    function startGame() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      showPuzzle();
+    }
+
+    function showPuzzle() {
+      const puzzle = levels[currentLevel][currentPuzzle];
+      let html = `<div class="puzzle"><p><b>${puzzle.question}</b></p><div class="options">`;
+      puzzle.options.forEach(opt => {
+        html += `<button onclick="checkAnswer('${opt}')">${opt}</button>`;
+      });
+      html += `</div></div>`;
+      document.getElementById("puzzleArea").innerHTML = html;
+      document.getElementById("result").innerText = "";
+    }
+
+    function checkAnswer(selected) {
+      const puzzle = levels[currentLevel][currentPuzzle];
+      if (selected === puzzle.answer) {
+        score++;
+        document.getElementById("result").innerText = "✅ Correct!";
+      } else {
+        document.getElementById("result").innerText = "❌ Wrong! Correct answer: " + puzzle.answer;
+      }
+      currentPuzzle++;
+      if (currentPuzzle < levels[currentLevel].length) {
+        setTimeout(showPuzzle, 1000);
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+      document.getElementById("finalScore").innerText = `Your score: ${score}/${levels[currentLevel].length}`;
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      currentPuzzle = 0;
+      score = 0;
+      document.getElementById("endScreen").classList.add("hidden");
+      if (currentLevel < levels.length) {
+        document.getElementById("quizScreen").classList.remove("hidden");
+        showPuzzle();
+      } else {
+        document.getElementById("gameContainer").innerHTML = "<h2>🏆 Congratulations! You finished all levels!</h2>";
+      }
+    }
+  </script>
+</body>
+</html>
